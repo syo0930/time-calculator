@@ -1,0 +1,22 @@
+{
+  "name": "時間計算",
+  "short_name": "時間計算",
+  "description": "開始・終了・休憩時間から実働時間を計算",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3fbf7",
+  "theme_color": "#f3fbf7",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

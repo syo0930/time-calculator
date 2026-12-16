@@ -3,48 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f7fb">
+<meta name="theme-color" content="#f3fbf7">
+<meta name="description" content="開始時刻・終了時刻・休憩時間から実働時間をかんたん計算">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>時間計算</title>
 <style>
+:root{color-scheme:light;--ink:#173b34;--muted:#78918a;--green:#159b72;--green2:#45c99b;--pale:#e9f8f1;--line:#dceee5;--white:#fff;--shadow:0 18px 48px rgba(32,104,78,.10)}
 *{box-sizing:border-box}
-body{margin:0;background:#f5f7fb;color:#172033;font-family:system-ui,-apple-system,sans-serif;min-height:100vh;display:grid;place-items:center;padding:18px}
-main{width:min(100%,430px);background:#fff;border:1px solid #e4e8f0;border-radius:24px;padding:22px;box-shadow:0 12px 40px #1b2b4a12}
-h1{font-size:25px;margin:0 0 5px}.sub{color:#697386;font-size:14px;margin:0 0 22px}
-.field{margin:17px 0}.field label{display:block;font-weight:700;margin-bottom:8px}
-.time{display:flex;align-items:center;gap:10px}.time input{width:0;flex:1;min-width:0;padding:14px 8px;border:1px solid #e4e8f0;border-radius:12px;font:600 23px system-ui;text-align:center;color:#172033;background:#fff}.time span{font-size:20px;color:#697386}
-.check{display:flex;align-items:center;gap:9px;margin:18px 0;font-size:14px}.check input{width:19px;height:19px;accent-color:#315ee8}
-.result{margin-top:20px;background:#f3f5fa;border-radius:17px;padding:20px 12px;text-align:center}.caption{font-size:13px;color:#697386;font-weight:600}.big{font-size:34px;font-weight:800;margin:5px 0}.mins{font-size:18px;font-weight:700;color:#34415c}
-button{width:100%;margin-top:15px;padding:13px;border:1px solid #e4e8f0;border-radius:12px;background:#fff;font-size:15px;font-weight:700;color:#34415c}
-.error{color:#b42318;font-size:13px;min-height:18px}.note{text-align:center;color:#697386;font-size:12px;margin:15px 0 0}
+body{margin:0;min-height:100vh;padding:26px 16px 34px;background:radial-gradient(circle at 8% 0%,#dff8ec 0,transparent 34%),linear-gradient(145deg,#f7fcf9,#edf8f2);font-family:Inter,system-ui,-apple-system,"Noto Sans JP",sans-serif;color:var(--ink);display:flex;justify-content:center;align-items:flex-start}
+.app{width:min(100%,470px)}
+.top{display:flex;align-items:center;gap:13px;padding:4px 5px 20px}
+.brand-icon{width:52px;height:52px;border-radius:16px;box-shadow:0 7px 18px rgba(28,132,97,.16)}
+.brand-title{font-size:21px;font-weight:850;letter-spacing:.02em;line-height:1.25}
+.brand-sub{font-size:12px;color:var(--muted);margin-top:4px}
+.panel{background:rgba(255,255,255,.94);border:1px solid rgba(211,235,222,.9);border-radius:28px;padding:22px;box-shadow:var(--shadow)}
+.intro{margin-bottom:20px}
+.eyebrow{font-size:11px;letter-spacing:.16em;font-weight:800;color:var(--green);margin-bottom:7px}
+h1{font-size:25px;line-height:1.35;margin:0;font-weight:850;letter-spacing:.01em}
+.lead{font-size:13px;color:var(--muted);margin:7px 0 0;line-height:1.6}
+.field{margin-top:18px}
+.label-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+label,.field-title{font-size:14px;font-weight:800}
+.hint{font-size:11px;color:#91a79f}
+.time-card{display:flex;align-items:center;gap:9px;background:#f7fbf8;border:1px solid var(--line);border-radius:18px;padding:10px}
+.time-card input{width:0;min-width:0;flex:1;border:0;outline:0;background:transparent;text-align:center;color:var(--ink);font:750 30px/1.2 inherit;font-size:30px;font-weight:800;padding:8px 0}
+.time-card input:focus{background:#fff;border-radius:11px;box-shadow:0 0 0 2px #9be3c5}
+.colon{font-size:26px;font-weight:700;color:#9ab6aa}
+.time-unit{font-size:10px;color:#92aaa0;text-align:center;margin-top:2px}
+.time-part{flex:1;min-width:0}
+.day-toggle{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 13px;background:#f3faf6;border-radius:14px;font-size:13px;color:#52746a}
+.day-toggle input{width:18px;height:18px;accent-color:var(--green)}
+.break-wrap{display:flex;align-items:center;gap:10px;background:#f7fbf8;border:1px solid var(--line);border-radius:16px;padding:7px 13px}
+.break-wrap input{width:100%;min-width:0;border:0;outline:0;background:transparent;font-size:22px;font-weight:800;color:var(--ink);padding:8px 0}
+.break-wrap span{font-size:13px;font-weight:700;color:var(--muted)}
+.presets{display:flex;gap:8px;margin-top:9px}
+.preset{flex:1;border:1px solid var(--line);border-radius:999px;background:#fff;color:#648077;padding:8px 4px;font-size:12px;font-weight:750;cursor:pointer}
+.preset:active,.preset:hover{background:var(--pale);border-color:#a8dec4;color:#147d5d}
+.error{font-size:12px;color:#c34b4b;min-height:18px;margin-top:10px;line-height:1.5}
+.result{margin-top:17px;padding:20px 18px 17px;border-radius:22px;background:linear-gradient(135deg,#168b69,#43c99a);color:#fff;box-shadow:0 12px 25px rgba(28,156,112,.20);text-align:center;position:relative;overflow:hidden}
+.result:after{content:"";position:absolute;width:180px;height:180px;border:1px solid rgba(255,255,255,.16);border-radius:50%;right:-70px;top:-95px;box-shadow:0 0 0 18px rgba(255,255,255,.04),0 0 0 38px rgba(255,255,255,.035)}
+.result-label{font-size:12px;font-weight:750;letter-spacing:.08em;opacity:.9}
+.result-time{font-size:36px;font-weight:900;letter-spacing:.01em;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.result-minutes{font-size:13px;opacity:.92;font-weight:650}
+.result-divider{height:1px;background:rgba(255,255,255,.25);margin:15px 0 12px}
+.result-bottom{display:flex;justify-content:center;gap:24px;font-size:12px;opacity:.95}
+.result-bottom strong{display:block;font-size:15px;margin-top:3px}
+.actions{display:flex;gap:10px;margin-top:14px}
+.reset{width:100%;border:1px solid var(--line);border-radius:15px;background:#fff;color:#648077;font-size:13px;font-weight:800;padding:13px;cursor:pointer}
+.reset:active{background:#f2faf5}
+.footer{text-align:center;color:#91a79f;font-size:11px;margin:16px 0 0}
+@media(max-width:360px){.panel{padding:17px}.time-card input{font-size:26px}.result-time{font-size:31px}}
 </style>
 </head>
 <body>
-<main>
-<h1>時間計算</h1>
-<p class="sub">開始・終了・休憩時間から実働時間を計算</p>
-<div class="field"><label for="sh">開始時刻</label><div class="time"><input id="sh" type="number" min="0" max="23" inputmode="numeric" value="17" aria-label="開始の時"><span>:</span><input id="sm" type="number" min="0" max="59" inputmode="numeric" value="30" aria-label="開始の分"></div></div>
-<div class="field"><label for="eh">終了時刻</label><div class="time"><input id="eh" type="number" min="0" max="23" inputmode="numeric" value="20" aria-label="終了の時"><span>:</span><input id="em" type="number" min="0" max="59" inputmode="numeric" value="20" aria-label="終了の分"></div></div>
-<label class="check"><input id="next" type="checkbox"> 翌日に終了する</label>
-<div class="field"><label for="rest">休憩時間（分）</label><div class="time"><input id="rest" type="number" min="0" inputmode="numeric" value="0" aria-label="休憩時間"><span>分</span></div></div>
-<div class="error" id="error" role="status"></div>
-<section class="result" aria-live="polite"><div class="caption">休憩を引いた実働時間</div><div class="big" id="result">2時間50分</div><div class="mins" id="minutes">170分</div><div class="caption" style="margin-top:12px">休憩前：<strong id="gross">170分</strong></div></section>
-<button id="reset" type="button">リセット</button>
-<p class="note">入力すると自動で計算されます</p>
-</main>
+<div class="app">
+  <header class="top">
+    <img class="brand-icon" src="icons/icon-192.png" alt="">
+    <div><div class="brand-title">時間計算</div><div class="brand-sub">TIME & BREAK CALCULATOR</div></div>
+  </header>
+  <main class="panel">
+    <section class="intro">
+      <div class="eyebrow">WORK TIME</div>
+      <h1>今日の勤務時間を<br>かんたん計算。</h1>
+      <p class="lead">開始・終了時刻と休憩時間を入力するだけ。</p>
+    </section>
+
+    <div class="field">
+      <div class="label-row"><span class="field-title">開始時刻</span><span class="hint">START</span></div>
+      <div class="time-card">
+        <div class="time-part"><input id="sh" type="number" min="0" max="23" inputmode="numeric" value="17" aria-label="開始の時"><div class="time-unit">時</div></div>
+        <span class="colon">:</span>
+        <div class="time-part"><input id="sm" type="number" min="0" max="59" inputmode="numeric" value="30" aria-label="開始の分"><div class="time-unit">分</div></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="label-row"><span class="field-title">終了時刻</span><span class="hint">END</span></div>
+      <div class="time-card">
+        <div class="time-part"><input id="eh" type="number" min="0" max="23" inputmode="numeric" value="20" aria-label="終了の時"><div class="time-unit">時</div></div>
+        <span class="colon">:</span>
+        <div class="time-part"><input id="em" type="number" min="0" max="59" inputmode="numeric" value="20" aria-label="終了の分"><div class="time-unit">分</div></div>
+      </div>
+      <label class="day-toggle"><input id="next" type="checkbox"> 翌日に終了する</label>
+    </div>
+
+    <div class="field">
+      <div class="label-row"><label for="rest">休憩時間</label><span class="hint">BREAK</span></div>
+      <div class="break-wrap"><input id="rest" type="number" min="0" inputmode="numeric" value="0" aria-label="休憩時間"><span>分</span></div>
+      <div class="presets" aria-label="休憩時間のプリセット">
+        <button class="preset" type="button" data-min="0">0分</button>
+        <button class="preset" type="button" data-min="30">30分</button>
+        <button class="preset" type="button" data-min="45">45分</button>
+        <button class="preset" type="button" data-min="60">60分</button>
+      </div>
+    </div>
+
+    <div class="error" id="error" role="status" aria-live="polite"></div>
+    <section class="result" aria-live="polite">
+      <div class="result-label">休憩を引いた実働時間</div>
+      <div class="result-time" id="result">2時間50分</div>
+      <div class="result-minutes" id="minutes">合計 170分</div>
+      <div class="result-divider"></div>
+      <div class="result-bottom">
+        <div>休憩前<strong id="gross">170分</strong></div>
+        <div>休憩時間<strong id="breakShown">0分</strong></div>
+      </div>
+    </section>
+    <div class="actions"><button class="reset" id="reset" type="button">↺　入力をリセット</button></div>
+  </main>
+  <p class="footer">入力内容は自動で計算されます</p>
+</div>
 <script>
 const $=id=>document.getElementById(id);
-function show(a,b,c){$('result').textContent=a;$('minutes').textContent=b;$('gross').textContent=c}
+function render(result, minutes, gross, breakTime){
+  $('result').textContent=result;
+  $('minutes').textContent=minutes;
+  $('gross').textContent=gross;
+  $('breakShown').textContent=breakTime;
+}
 function calc(){
- const ids=['sh','sm','eh','em'],raw=ids.map(id=>$(id).value.trim()),n=raw.map(Number),r=$('rest').value.trim(),rest=Number(r);
- const valid=raw.every(v=>v!=='')&&n.every(Number.isInteger)&&n[0]>=0&&n[0]<=23&&n[2]>=0&&n[2]<=23&&n[1]>=0&&n[1]<=59&&n[3]>=0&&n[3]<=59&&r!==''&&Number.isInteger(rest)&&rest>=0;
- if(!valid){$('error').textContent='時は0〜23、分は0〜59、休憩は0以上の整数で入力してください。';show('--','--分','--分');return}
- const gross=n[2]*60+n[3]+($('next').checked?1440:0)-n[0]*60-n[1];
- if(gross<0){$('error').textContent='終了時刻が開始時刻より前です。翌日終了ならチェックしてください。';show('--','--分','--分');return}
- if(rest>gross){$('error').textContent='休憩時間が合計時間を超えています。';show('--','--分',gross+'分');return}
- const net=gross-rest;$('error').textContent='';show(Math.floor(net/60)+'時間'+net%60+'分',net+'分',gross+'分');
+  const ids=['sh','sm','eh','em'];
+  const raw=ids.map(id=>$(id).value.trim());
+  const n=raw.map(Number);
+  const restRaw=$('rest').value.trim();
+  const rest=Number(restRaw);
+  const valid=raw.every(v=>v!=='')&&n.every(Number.isInteger)&&
+    n[0]>=0&&n[0]<=23&&n[2]>=0&&n[2]<=23&&
+    n[1]>=0&&n[1]<=59&&n[3]>=0&&n[3]<=59&&
+    restRaw!==''&&Number.isInteger(rest)&&rest>=0;
+  if(!valid){
+    $('error').textContent='時は0〜23、分は0〜59、休憩は0以上の整数で入力してください。';
+    render('--','合計 --分','--分','--分'); return;
+  }
+  const gross=n[2]*60+n[3]+($('next').checked?1440:0)-n[0]*60-n[1];
+  if(gross<0){
+    $('error').textContent='終了時刻が開始時刻より前です。翌日終了ならチェックしてください。';
+    render('--','合計 --分','--分',rest+'分'); return;
+  }
+  if(rest>gross){
+    $('error').textContent='休憩時間が合計時間を超えています。';
+    render('--','合計 --分',gross+'分',rest+'分'); return;
+  }
+  const net=gross-rest;
+  $('error').textContent='';
+  render(Math.floor(net/60)+'時間'+net%60+'分','合計 '+net+'分',gross+'分',rest+'分');
 }
 ['sh','sm','eh','em','rest','next'].forEach(id=>$(id).addEventListener('input',calc));
-$('reset').addEventListener('click',()=>{['sh','sm','eh','em'].forEach(id=>$(id).value='');$('rest').value='0';$('next').checked=false;calc()});
+document.querySelectorAll('[data-min]').forEach(button=>button.addEventListener('click',()=>{
+  $('rest').value=button.dataset.min; calc();
+}));
+$('reset').addEventListener('click',()=>{
+  $('sh').value='17';$('sm').value='30';$('eh').value='20';$('em').value='20';
+  $('rest').value='0';$('next').checked=false;calc();
+});
 calc();
 </script>
 </body>
